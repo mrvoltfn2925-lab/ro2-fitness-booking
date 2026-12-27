@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RO2 Fitness Studio — Class Booking & Management</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        },
+                        surface: '#F8F9FA'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8F9FA;
+            color: #111827;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-header border-b border-gray-200/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gray-900 text-white flex items-center justify-center font-display font-extrabold text-sm tracking-tighter shadow-sm">
+                    RO2
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-base sm:text-lg leading-none tracking-tight text-gray-900">RO2 FITNESS STUDIO</h1>
+                    <span class="text-[11px] font-medium text-gray-500 hidden sm:inline-block">RO2 Wellness • Rondebosch East, Cape Town</span>
+                </div>
+            </div>
+
+            <!-- Mode Switcher Pill (Strictly visible ONLY to logged-in Studio Administrators) -->
+            <div id="admin-mode-switcher" class="hidden bg-gray-100 p-1 rounded-full items-center border border-gray-200/60 shadow-inner">
+                <button id="btn-mode-client" onclick="switchViewMode('client')" class="px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-gray-900 shadow-sm">
+                    Client View
+                </button>
+                <button id="btn-mode-admin" onclick="switchViewMode('admin')" class="px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-gray-500 hover:text-gray-900 flex items-center gap-1.5">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    <span>Studio Admin</span>
+                </button>
+            </div>
+
+            <!-- User Account / Bookings Trigger -->
+            <div class="flex items-center gap-2">
+                <button onclick="openAccountModal()" id="account-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors text-xs sm:text-sm font-medium text-gray-700 shadow-sm">
+                    <div id="user-avatar" class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs">
+                        <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <span id="user-name-label" class="max-w-[90px] truncate">Sign In</span>
+                    <span id="booking-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-brand-600 text-white rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- Studio Hero / Info Banner (Client Mode) -->
+        <div id="client-banner" class="mb-6 bg-white rounded-3xl p-5 sm:p-7 border border-gray-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Mon–Fri 9AM–5PM • Sat 9AM–2PM
+                    </span>
+                    <span class="text-xs font-medium text-gray-500 px-2 py-0.5 rounded-full bg-gray-100">
+                        Sun: Closed
+                    </span>
+                </div>
+                <div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">RO2 Fitness Studio <span class="text-base font-medium text-gray-400">(RO2 Wellness)</span></h2>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-gray-500 mt-1.5">
+                        <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x1dcc43007969d5d7:0xa3f387f411e44157?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-brand-600 transition-colors underline decoration-gray-300 underline-offset-2">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-brand-600 shrink-0"></i>
+                            <span>68 Kromboom Rd, Rondebosch East, Cape Town, 7780</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+                <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x1dcc43007969d5d7:0xa3f387f411e44157?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="navigation" class="w-4 h-4 text-gray-500"></i>
+                    <span>Directions</span>
+                </a>
+                <button onclick="openMyBookingsModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold transition-all shadow-sm flex items-center justify-center gap-2">
+                    <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                    <span>My Bookings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Studio Admin Control Header (Admin Mode) -->
+        <div id="admin-banner" class="hidden mb-6 bg-gray-900 text-white rounded-3xl p-5 sm:p-7 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-indigo-200 mb-2">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> RO2 Studio Manager • 68 Kromboom Rd
+                </div>
+                <h2 class="font-display text-2xl font-bold tracking-tight">RO2 Schedule & Class Management</h2>
+                <p class="text-sm text-gray-300 mt-1">Hours: Mon–Fri 9AM–5PM • Sat 9AM–2PM • Sun Closed. Manage your class services and schedule sessions below.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="openClassCatalogModal()" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-all flex items-center gap-2 border border-white/10">
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                    <span>Class Services</span>
+                </button>
+                <button onclick="openScheduleModal()" class="px-4 py-2.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition-all shadow-sm flex items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Add Class to Day</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Day Selector Strip (7-Day Rolling Week) -->
+        <div class="mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Select Date</h3>
+                <div id="admin-day-controls" class="hidden items-center gap-2">
+                    <button id="btn-add-class-selected-day" onclick="openScheduleModal(null, state.selectedDayIndex)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-all flex items-center gap-1.5"></button>
+                    <button id="btn-toggle-closed-day" onclick="toggleDayClosed()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5"></button>
+                </div>
+            </div>
+            <div id="day-selector" class="grid grid-cols-7 gap-2 sm:gap-3"></div>
+        </div>
+
+        <!-- Session Count Header -->
+        <div class="flex items-center justify-between gap-4 mb-4">
+            <h3 class="text-sm font-bold text-gray-800" id="selected-day-heading">Schedule</h3>
+            <div class="text-xs font-medium text-gray-500 whitespace-nowrap" id="session-count-label">
+                0 classes scheduled
+            </div>
+        </div>
+
+        <!-- Schedule Feed Container -->
+        <div id="schedule-container" class="space-y-3"></div>
+
+    </main>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Client Account & Bookings Modal -->
+    <div id="account-modal" class="fixed inset-0 z-50 hidden bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="font-display text-xl font-bold text-gray-900" id="account-modal-title">Client Account</h3>
+                <button onclick="closeModal('account-modal')" class="p-2 rounded-full hover:bg-gray-100 text-gray-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="auth-form-container">
+                <div class="flex bg-gray-100 p-1 rounded-2xl mb-5">
+                    <button id="tab-login" onclick="setAuthTab('login')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white text-gray-900 shadow-sm">Sign In</button>
+                    <button id="tab-register" onclick="setAuthTab('register')" class="flex-1 py-2 rounded-xl text-xs font-bold text-gray-500">Create Account</button>
+                </div>
+                <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                    <div id="register-name-field" class="hidden">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Full Name</label>
+                        <input type="text" id="auth-name" placeholder="e.g. Maya Lin" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Email Address</label>
+                        <input type="email" id="auth-email" required placeholder="maya@example.com" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Password</label>
+                        <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm">
+                    </div>
+                    <p id="auth-error-msg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"></p>
+                    <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-semibold text-sm transition-all shadow-sm">
+                        Sign In to Book
+                    </button>
+                </form>
+                <div class="mt-4 pt-4 border-t border-gray-100 space-y-2.5 text-center">
+                    <div>
+                        <button onclick="quickDemoLogin()" class="text-xs font-semibold text-brand-600 hover:text-brand-700">
+                            Demo Client Login (Sarah Jenkins) →
+                        </button>
+                    </div>
+                    <div class="pt-1">
+                        <button onclick="fillAdminCredentials()" class="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500 hover:text-gray-900 bg-gray-100 hover:bg-gray-200/70 px-3 py-1.5 rounded-full transition-colors">
+                            <i data-lucide="shield" class="w-3 h-3"></i>
+                            <span>Studio Admin Login (admin@ro2fitness.com)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="user-profile-container" class="hidden space-y-5">
+                <div class="flex items-center justify-between p-4 rounded-2xl bg-gray-50 border border-gray-200/60">
+                    <div class="flex items-center gap-3">
+                        <div id="profile-initials" class="w-11 h-11 rounded-full bg-brand-600 text-white font-display font-bold flex items-center justify-center text-base">
+                            SJ
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h4 id="profile-name" class="font-bold text-gray-900 text-sm">Sarah Jenkins</h4>
+                                <span id="profile-role-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-900 text-white uppercase">Admin</span>
+                            </div>
+                            <p id="profile-email" class="text-xs text-gray-500">sarah@ro2fitness.com</p>
+                        </div>
+                    </div>
+                    <button onclick="logoutUser()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+                        Sign Out
+                    </button>
+                </div>
+
+                <div id="admin-quick-jump" class="hidden">
+                    <button onclick="closeModal('account-modal'); switchViewMode('admin');" class="w-full py-3 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                        <span>Open RO2 Studio Admin Workspace</span>
+                    </button>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Your Booked Sessions</h4>
+                    <div id="my-bookings-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Booking Confirmation Modal (Client) -->
+    <div id="booking-confirm-modal" class="fixed inset-0 z-50 hidden bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100">
+            <div class="flex items-center justify-between mb-4">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700">Confirm Reservation</span>
+                <button onclick="closeModal('booking-confirm-modal')" class="p-2 rounded-full hover:bg-gray-100 text-gray-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="booking-summary-details" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- 3. Admin: Add / Edit Scheduled Session Modal -->
+    <div id="schedule-modal" class="fixed inset-0 z-50 hidden bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="schedule-modal-title" class="font-display text-xl font-bold text-gray-900">Add Class to Day</h3>
+                <button onclick="closeModal('schedule-modal')" class="p-2 rounded-full hover:bg-gray-100 text-gray-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="no-services-prompt" class="hidden text-center py-6 space-y-4">
+                <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold text-base text-gray-900">No Class Services Created Yet</h4>
+                    <p class="text-xs text-gray-500 mt-1 leading-relaxed">Create a class service first (name, short description, trainer & price), then select it to schedule onto any day.</p>
+                </div>
+                <button type="button" onclick="closeModal('schedule-modal'); openClassCatalogModal(true);" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm">
+                    + Create Your First Class
+                </button>
+            </div>
+
+            <form id="schedule-session-form" onsubmit="saveScheduledSession(event)" class="space-y-4">
+                <input type="hidden" id="edit-session-id">
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Day of Week</label>
+                    <select id="session-day-select" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-medium bg-white outline-none focus:border-brand-500"></select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Select Class</label>
+                    <select id="session-classtype-select" onchange="autoFillClassDefaults()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-medium bg-white outline-none focus:border-brand-500"></select>
+                    <div id="session-classtype-desc-preview" class="mt-2 p-3 rounded-2xl bg-gray-50 border border-gray-200/70 text-xs text-gray-600 space-y-1"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Time</label>
+                        <input type="time" id="session-time" required value="09:30" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-medium outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Spot Capacity</label>
+                        <input type="number" id="session-capacity" required min="1" max="50" value="12" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-medium outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Price (R / ZAR)</label>
+                        <input type="number" id="session-price" required min="0" step="10" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-medium outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Trainer</label>
+                        <input type="text" id="session-instructor" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-medium outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center gap-2">
+                    <button type="button" onclick="closeModal('schedule-modal')" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-gray-700 font-semibold text-sm hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm">
+                        Save to Day
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Admin: Class Services Menu Modal -->
+    <div id="catalog-modal" class="fixed inset-0 z-50 hidden bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-gray-900">Class Services</h3>
+                    <p class="text-xs text-gray-500">Your studio's created classes</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btn-show-create-service" onclick="toggleCreateServiceForm(true)" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Create Class</span>
+                    </button>
+                    <button onclick="closeModal('catalog-modal')" class="p-2 rounded-full hover:bg-gray-100 text-gray-500">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <form id="create-service-form" onsubmit="addNewClassType(event)" class="hidden bg-gray-50 p-4 rounded-2xl border border-gray-200/80 mb-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-700">New Class Details</h4>
+                    <button type="button" onclick="toggleCreateServiceForm(false)" class="text-xs font-semibold text-gray-400 hover:text-gray-600">Cancel</button>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Class Name</label>
+                    <input type="text" id="new-ct-name" required placeholder="e.g. Reformer Sculpt" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-sm outline-none focus:border-brand-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Trainer</label>
+                        <input type="text" id="new-ct-trainer" required placeholder="e.g. Elena Vance" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-sm outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Price (R / ZAR)</label>
+                        <input type="number" id="new-ct-price" required min="0" step="10" placeholder="e.g. 250" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-sm outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Max People</label>
+                        <input type="number" id="new-ct-capacity" required min="1" max="100" value="12" placeholder="e.g. 12" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-sm outline-none focus:border-brand-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Short Description</label>
+                    <input type="text" id="new-ct-description" placeholder="e.g. Full-body low-impact reformer & mat flow" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-sm outline-none focus:border-brand-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold transition-colors">
+                    Save Class Service
+                </button>
+            </form>
+
+            <div class="space-y-2.5" id="catalog-list"></div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-gray-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-gray-700">
+            <span id="toast-icon" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+        // ==================== SUPABASE CONFIGURATION ====================
+        // Replace these two values with your Supabase Project URL & anon key
+        const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+        const isSupabaseConfigured =
+            SUPABASE_URL &&
+            SUPABASE_ANON_KEY &&
+            !SUPABASE_URL.includes('YOUR_SUPABASE_URL') &&
+            !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+
+        const supabase = isSupabaseConfigured
+            ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        // ==================== STATE & CONSTANTS ====================
+        const DAYS = [
+            { index: 0, short: 'Mon', full: 'Monday', dateNum: '28', month: 'Dec' },
+            { index: 1, short: 'Tue', full: 'Tuesday', dateNum: '29', month: 'Dec' },
+            { index: 2, short: 'Wed', full: 'Wednesday', dateNum: '30', month: 'Dec' },
+            { index: 3, short: 'Thu', full: 'Thursday', dateNum: '31', month: 'Dec' },
+            { index: 4, short: 'Fri', full: 'Friday', dateNum: '01', month: 'Jan' },
+            { index: 5, short: 'Sat', full: 'Saturday', dateNum: '02', month: 'Jan' },
+            { index: 6, short: 'Sun', full: 'Sunday', dateNum: '03', month: 'Jan' }
+        ];
+
+        const ADMIN_ACCOUNT = {
+            email: 'admin@ro2fitness.com',
+            password: 'ro2admin',
+            name: 'RO2 Studio Admin'
+        };
+
+        let state = {
+            viewMode: 'client',
+            selectedDayIndex: 0,
+            authTab: 'login',
+            currentUser: null,
+            closedDays: [6],
+            classTypes: [],
+            sessions: []
+        };
+
+        // ==================== SUPABASE SYNC ====================
+        async function loadFromSupabase() {
+            if (!supabase) return;
+
+            const [settingsRes, servicesRes, sessionsRes] = await Promise.all([
+                supabase.from('ro2_settings').select('closed_days').eq('id', 'schedule_config').maybeSingle(),
+                supabase.from('ro2_class_services').select('*').order('created_at', { ascending: true }),
+                supabase.from('ro2_sessions').select('*')
+            ]);
+
+            if (settingsRes.data && Array.isArray(settingsRes.data.closed_days)) {
+                state.closedDays = settingsRes.data.closed_days;
+            }
+
+            if (Array.isArray(servicesRes.data)) {
+                state.classTypes = servicesRes.data.map(row => ({
+                    id: row.id,
+                    name: row.name,
+                    description: row.description || '',
+                    trainer: row.trainer,
+                    defaultPrice: row.default_price,
+                    defaultCapacity: row.default_capacity,
+                    createdAt: row.created_at || 0
+                }));
+            }
+
+            if (Array.isArray(sessionsRes.data)) {
+                state.sessions = sessionsRes.data.map(row => ({
+                    id: row.id,
+                    dayIndex: row.day_index,
+                    classTypeId: row.class_type_id,
+                    fallbackName: row.fallback_name || '',
+                    fallbackDescription: row.fallback_description || '',
+                    time: row.session_time,
+                    price: row.price,
+                    capacity: row.capacity,
+                    bookedEmails: Array.isArray(row.booked_emails) ? row.booked_emails : [],
+                    instructor: row.instructor,
+                    cancelled: Boolean(row.cancelled)
+                }));
+            }
+
+            renderAll();
+            if (!document.getElementById('catalog-modal').classList.contains('hidden')) {
+                renderCatalogList();
+            }
+            if (!document.getElementById('account-modal').classList.contains('hidden') && state.currentUser) {
+                renderUserBookingsList();
+            }
+        }
+
+        function subscribeToSupabaseRealtime() {
+            if (!supabase) return;
+            supabase
+                .channel('ro2-live-sync')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ro2_settings' }, () => loadFromSupabase())
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ro2_class_services' }, () => loadFromSupabase())
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ro2_sessions' }, () => loadFromSupabase())
+                .subscribe();
+        }
+
+        async function persistSettings() {
+            if (!supabase) return;
+            const { error } = await supabase
+                .from('ro2_settings')
+                .upsert({ id: 'schedule_config', closed_days: state.closedDays });
+            if (error) console.error('Supabase settings error:', error);
+        }
+
+        async function persistClassService(ct) {
+            if (!supabase) return;
+            const { error } = await supabase
+                .from('ro2_class_services')
+                .upsert({
+                    id: ct.id,
+                    name: ct.name,
+                    description: ct.description || '',
+                    trainer: ct.trainer,
+                    default_price: ct.defaultPrice,
+                    default_capacity: ct.defaultCapacity,
+                    created_at: ct.createdAt || Date.now()
+                });
+            if (error) console.error('Supabase class service error:', error);
+        }
+
+        async function removeClassServiceDoc(id) {
+            if (!supabase) return;
+            const { error } = await supabase.from('ro2_class_services').delete().eq('id', id);
+            if (error) console.error('Supabase delete service error:', error);
+        }
+
+        async function persistSession(s) {
+            if (!supabase) return;
+            const { error } = await supabase
+                .from('ro2_sessions')
+                .upsert({
+                    id: s.id,
+                    day_index: s.dayIndex,
+                    class_type_id: s.classTypeId,
+                    fallback_name: s.fallbackName || '',
+                    fallback_description: s.fallbackDescription || '',
+                    session_time: s.time,
+                    price: s.price,
+                    capacity: s.capacity,
+                    booked_emails: s.bookedEmails || [],
+                    instructor: s.instructor,
+                    cancelled: Boolean(s.cancelled)
+                });
+            if (error) console.error('Supabase session error:', error);
+        }
+
+        async function removeSessionDoc(id) {
+            if (!supabase) return;
+            const { error } = await supabase.from('ro2_sessions').delete().eq('id', id);
+            if (error) console.error('Supabase delete session error:', error);
+        }
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', async () => {
+            renderAll();
+            if (isSupabaseConfigured) {
+                await loadFromSupabase();
+                subscribeToSupabaseRealtime();
+            }
+        });
+
+        function isUserAdmin() {
+            return state.currentUser && state.currentUser.role === 'admin';
+        }
+
+        function renderAll() {
+            if (!isUserAdmin() && state.viewMode === 'admin') {
+                state.viewMode = 'client';
+            }
+            syncViewModeUI();
+            renderDaySelector();
+            renderSchedule();
+            updateHeaderAccountUI();
+            lucide.createIcons();
+        }
+
+        function switchViewMode(mode) {
+            if (mode === 'admin' && !isUserAdmin()) {
+                showToast('Administrator login required');
+                return;
+            }
+            state.viewMode = mode;
+            renderAll();
+        }
+
+        function syncViewModeUI() {
+            const switcher = document.getElementById('admin-mode-switcher');
+            const btnClient = document.getElementById('btn-mode-client');
+            const btnAdmin = document.getElementById('btn-mode-admin');
+            const clientBanner = document.getElementById('client-banner');
+            const adminBanner = document.getElementById('admin-banner');
+            const adminDayControls = document.getElementById('admin-day-controls');
+
+            if (isUserAdmin()) {
+                switcher.classList.remove('hidden');
+                switcher.classList.add('flex');
+            } else {
+                switcher.classList.add('hidden');
+                switcher.classList.remove('flex');
+            }
+
+            if (state.viewMode === 'client') {
+                btnClient.className = 'px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-gray-900 shadow-sm';
+                btnAdmin.className = 'px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-gray-500 hover:text-gray-900 flex items-center gap-1.5';
+                clientBanner.classList.remove('hidden');
+                adminBanner.classList.add('hidden');
+                adminDayControls.classList.add('hidden');
+                adminDayControls.classList.remove('flex');
+            } else {
+                btnAdmin.className = 'px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-gray-900 text-white shadow-sm flex items-center gap-1.5';
+                btnClient.className = 'px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-gray-500 hover:text-gray-900';
+                clientBanner.classList.add('hidden');
+                adminBanner.classList.remove('hidden');
+                adminDayControls.classList.remove('hidden');
+                adminDayControls.classList.add('flex');
+            }
+        }
+
+        function renderDaySelector() {
+            const container = document.getElementById('day-selector');
+            container.innerHTML = DAYS.map(day => {
+                const isSelected = day.index === state.selectedDayIndex;
+                const isClosed = state.closedDays.includes(day.index);
+                const activeClassesCount = state.sessions.filter(s => s.dayIndex === day.index && !s.cancelled).length;
+
+                let cardStyle = isSelected
+                    ? 'bg-gray-900 text-white border-gray-900 shadow-md scale-[1.02]'
+                    : 'bg-white text-gray-700 border-gray-200/80 hover:border-gray-300 hover:bg-gray-50';
+
+                if (isClosed && !isSelected) {
+                    cardStyle = 'bg-gray-100/80 text-gray-400 border-gray-200/60';
+                }
+
+                return `
+                    <button onclick="selectDay(${day.index})" class="flex flex-col items-center justify-center py-3 px-1 sm:px-3 rounded-2xl border transition-all cursor-pointer ${cardStyle}">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider ${isSelected ? 'text-gray-300' : 'text-gray-400'}">${day.short}</span>
+                        <span class="font-display text-lg sm:text-xl font-bold mt-0.5">${day.dateNum}</span>
+                        <span class="mt-1 text-[10px] font-medium px-1.5 py-0.2 rounded-full ${
+                            isClosed
+                                ? (isSelected ? 'bg-rose-500/20 text-rose-200' : 'bg-gray-200 text-gray-500')
+                                : (isSelected ? 'bg-white/15 text-white' : 'bg-brand-50 text-brand-600')
+                        }">
+                            ${isClosed ? 'Closed' : `${activeClassesCount} cls`}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            const toggleBtn = document.getElementById('btn-toggle-closed-day');
+            const addDayBtn = document.getElementById('btn-add-class-selected-day');
+            const isCurrentClosed = state.closedDays.includes(state.selectedDayIndex);
+            const currentDayName = DAYS[state.selectedDayIndex].full;
+
+            if (addDayBtn) {
+                addDayBtn.innerHTML = `<i data-lucide="plus" class="w-3.5 h-3.5"></i> Add a Class on ${currentDayName}`;
+            }
+
+            if (isCurrentClosed) {
+                toggleBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-all flex items-center gap-1.5';
+                toggleBtn.innerHTML = `<i data-lucide="door-open" class="w-3.5 h-3.5"></i> Reopen ${currentDayName}`;
+            } else {
+                toggleBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-all flex items-center gap-1.5';
+                toggleBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i> Mark ${currentDayName} Closed`;
+            }
+        }
+
+        function selectDay(index) {
+            state.selectedDayIndex = index;
+            renderAll();
+        }
+
+        async function toggleDayClosed() {
+            const idx = state.selectedDayIndex;
+            const dayName = DAYS[idx].full;
+            if (state.closedDays.includes(idx)) {
+                state.closedDays = state.closedDays.filter(d => d !== idx);
+                showToast(`${dayName} is now open for classes`);
+            } else {
+                state.closedDays.push(idx);
+                showToast(`${dayName} marked as Studio Closed`);
+            }
+            renderAll();
+            await persistSettings();
+        }
+
+        function renderSchedule() {
+            const container = document.getElementById('schedule-container');
+            const isClosed = state.closedDays.includes(state.selectedDayIndex);
+            const dayObj = DAYS[state.selectedDayIndex];
+            const dayHeading = document.getElementById('selected-day-heading');
+            if (dayHeading) {
+                dayHeading.textContent = `${dayObj.full}, ${dayObj.dateNum} ${dayObj.month}`;
+            }
+
+            if (isClosed) {
+                document.getElementById('session-count-label').textContent = 'Studio Closed';
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 sm:p-12 border border-gray-200/80 text-center max-w-xl mx-auto my-4 shadow-sm">
+                        <div class="w-14 h-14 rounded-2xl bg-gray-100 text-gray-500 flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="moon" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-gray-900">RO2 Fitness Studio Closed on ${dayObj.full}</h3>
+                        <p class="text-sm text-gray-500 mt-2 leading-relaxed">
+                            Our Rondebosch East studio (68 Kromboom Rd) is closed on ${dayObj.full}, ${dayObj.dateNum} ${dayObj.month}. Regular hours are Mon–Fri (9AM–5PM) and Sat (9AM–2PM).
+                        </p>
+                        ${(state.viewMode === 'admin' && isUserAdmin()) ? `
+                            <button onclick="toggleDayClosed()" class="mt-5 px-5 py-2.5 rounded-2xl bg-gray-900 text-white text-xs font-semibold hover:bg-gray-800 transition-all">
+                                Reopen ${dayObj.full} Schedule
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            let daySessions = state.sessions
+                .filter(s => s.dayIndex === state.selectedDayIndex)
+                .map(s => ({
+                    ...s,
+                    classType: state.classTypes.find(ct => ct.id === s.classTypeId) || {
+                        name: s.fallbackName || 'Studio Class',
+                        description: s.fallbackDescription || '',
+                        trainer: s.instructor,
+                        defaultPrice: s.price
+                    }
+                }))
+                .sort((a, b) => a.time.localeCompare(b.time));
+
+            document.getElementById('session-count-label').textContent = `${daySessions.length} class${daySessions.length === 1 ? '' : 'es'} scheduled`;
+
+            if (daySessions.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-10 border border-gray-200/80 text-center shadow-sm">
+                        <p class="text-gray-500 font-medium text-sm">No classes scheduled on ${dayObj.full} yet.</p>
+                        ${(state.viewMode === 'admin' && isUserAdmin()) ? `
+                            <button onclick="openScheduleModal(null, ${dayObj.index})" class="mt-4 px-5 py-2.5 rounded-2xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 shadow-sm inline-flex items-center gap-1.5">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add a Class on ${dayObj.full}
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const sessionsHtml = daySessions.map(session => {
+                const spotsTaken = session.bookedEmails.length;
+                const spotsLeft = Math.max(0, session.capacity - spotsTaken);
+                const isFull = spotsLeft === 0;
+                const isBookedByUser = state.currentUser && session.bookedEmails.includes(state.currentUser.email);
+                const isAdminView = state.viewMode === 'admin' && isUserAdmin();
+
+                let clientActionHtml = '';
+                if (session.cancelled) {
+                    clientActionHtml = `<span class="px-4 py-2 rounded-2xl bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200">Cancelled</span>`;
+                } else if (isBookedByUser) {
+                    clientActionHtml = `
+                        <button onclick="cancelUserBooking('${session.id}')" class="px-4 py-2.5 rounded-2xl bg-emerald-50 hover:bg-rose-50 text-emerald-700 hover:text-rose-700 border border-emerald-200 hover:border-rose-200 text-xs font-bold transition-all flex items-center gap-1.5 group">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 group-hover:hidden"></i>
+                            <i data-lucide="x-circle" class="w-4 h-4 hidden group-hover:inline"></i>
+                            <span class="group-hover:hidden">Booked</span>
+                            <span class="hidden group-hover:inline">Cancel Spot</span>
+                        </button>
+                    `;
+                } else if (isFull) {
+                    clientActionHtml = `<button disabled class="px-4 py-2.5 rounded-2xl bg-gray-100 text-gray-400 text-xs font-bold cursor-not-allowed">Class Full</button>`;
+                } else {
+                    clientActionHtml = `
+                        <button onclick="initiateBooking('${session.id}')" class="px-5 py-2.5 rounded-2xl bg-gray-900 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm">
+                            Book • R${session.price}
+                        </button>
+                    `;
+                }
+
+                let adminActionHtml = `
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openScheduleModal('${session.id}')" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold transition-colors flex items-center gap-1">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                        </button>
+                        <button onclick="toggleCancelSession('${session.id}')" class="px-3 py-2 rounded-xl border text-xs font-semibold transition-colors flex items-center gap-1 ${
+                            session.cancelled
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                                : 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
+                        }">
+                            <i data-lucide="${session.cancelled ? 'rotate-ccw' : 'ban'}" class="w-3.5 h-3.5"></i>
+                            ${session.cancelled ? 'Restore' : 'Cancel Class'}
+                        </button>
+                        <button onclick="deleteSession('${session.id}')" title="Remove from schedule" class="p-2 rounded-xl text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+
+                return `
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                        session.cancelled ? 'border-rose-200/80 bg-rose-50/20 opacity-80' : 'border-gray-200/80 hover:border-gray-300 shadow-sm'
+                    }">
+                        <div class="flex items-start sm:items-center gap-4 flex-1">
+                            <div class="min-w-[76px] sm:min-w-[88px] py-2.5 px-3 rounded-2xl bg-gray-50 border border-gray-100 text-center shrink-0">
+                                <div class="font-display font-bold text-base sm:text-lg text-gray-900 ${session.cancelled ? 'line-through text-gray-400' : ''}">${session.time}</div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="font-display font-bold text-base sm:text-lg text-gray-900 ${session.cancelled ? 'line-through text-gray-500' : ''}">
+                                        ${session.classType.name}
+                                    </h4>
+                                    ${session.cancelled ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 uppercase">Cancelled</span>` : ''}
+                                </div>
+                                ${session.classType.description ? `<p class="text-xs text-gray-500 mt-0.5 leading-relaxed">${session.classType.description}</p>` : ''}
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 mt-1.5">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-gray-400"></i> ${session.instructor}
+                                    </span>
+                                    <span>•</span>
+                                    <span class="font-medium ${spotsLeft <= 2 && !session.cancelled ? 'text-amber-600' : 'text-gray-500'}">
+                                        ${spotsLeft} of ${session.capacity} spots left
+                                    </span>
+                                    ${isAdminView ? `<span>•</span><span class="font-bold text-gray-800">R${session.price}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-100 shrink-0">
+                            ${isAdminView ? adminActionHtml : clientActionHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const adminDayAddFooter = (state.viewMode === 'admin' && isUserAdmin()) ? `
+                <button onclick="openScheduleModal(null, ${dayObj.index})" class="w-full py-4 rounded-3xl border-2 border-dashed border-gray-300 hover:border-brand-500 hover:bg-brand-50/40 text-gray-500 hover:text-brand-700 font-semibold text-sm transition-all flex items-center justify-center gap-2 mt-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Add a Class on ${dayObj.full}, ${dayObj.dateNum} ${dayObj.month}</span>
+                </button>
+            ` : '';
+
+            container.innerHTML = sessionsHtml + adminDayAddFooter;
+            lucide.createIcons();
+        }
+
+        function openAccountModal() {
+            const modal = document.getElementById('account-modal');
+            const authForm = document.getElementById('auth-form-container');
+            const profileView = document.getElementById('user-profile-container');
+            const title = document.getElementById('account-modal-title');
+            const errorMsg = document.getElementById('auth-error-msg');
+            errorMsg.classList.add('hidden');
+
+            if (state.currentUser) {
+                title.textContent = isUserAdmin() ? 'Administrator Account' : 'My Account & Bookings';
+                authForm.classList.add('hidden');
+                profileView.classList.remove('hidden');
+                document.getElementById('profile-name').textContent = state.currentUser.name;
+                document.getElementById('profile-email').textContent = state.currentUser.email;
+                document.getElementById('profile-initials').textContent = isUserAdmin()
+                    ? 'RO2'
+                    : state.currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+
+                const roleBadge = document.getElementById('profile-role-badge');
+                const adminJump = document.getElementById('admin-quick-jump');
+                if (isUserAdmin()) {
+                    roleBadge.classList.remove('hidden');
+                    adminJump.classList.remove('hidden');
+                } else {
+                    roleBadge.classList.add('hidden');
+                    adminJump.classList.add('hidden');
+                }
+                renderUserBookingsList();
+            } else {
+                title.textContent = 'RO2 Member & Staff Portal';
+                authForm.classList.remove('hidden');
+                profileView.classList.add('hidden');
+            }
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openMyBookingsModal() {
+            openAccountModal();
+        }
+
+        function setAuthTab(tab) {
+            state.authTab = tab;
+            const loginTab = document.getElementById('tab-login');
+            const regTab = document.getElementById('tab-register');
+            const nameField = document.getElementById('register-name-field');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            document.getElementById('auth-error-msg').classList.add('hidden');
+
+            if (tab === 'login') {
+                loginTab.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-white text-gray-900 shadow-sm';
+                regTab.className = 'flex-1 py-2 rounded-xl text-xs font-bold text-gray-500';
+                nameField.classList.add('hidden');
+                submitBtn.textContent = 'Sign In';
+            } else {
+                regTab.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-white text-gray-900 shadow-sm';
+                loginTab.className = 'flex-1 py-2 rounded-xl text-xs font-bold text-gray-500';
+                nameField.classList.remove('hidden');
+                submitBtn.textContent = 'Create Client Account';
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const password = document.getElementById('auth-password').value;
+            const errorMsg = document.getElementById('auth-error-msg');
+            errorMsg.classList.add('hidden');
+
+            if (email === ADMIN_ACCOUNT.email) {
+                if (state.authTab === 'register') {
+                    errorMsg.textContent = 'This email is reserved for RO2 Studio Administration. Please use Sign In.';
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+                if (password !== ADMIN_ACCOUNT.password) {
+                    errorMsg.textContent = 'Invalid administrator password. Hint: use the Studio Admin Login shortcut below.';
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+                state.currentUser = { name: ADMIN_ACCOUNT.name, email: ADMIN_ACCOUNT.email, role: 'admin' };
+                state.viewMode = 'admin';
+                closeModal('account-modal');
+                renderAll();
+                showToast('Signed in as RO2 Studio Administrator');
+                return;
+            }
+
+            let name = document.getElementById('auth-name').value.trim();
+            if (!name) {
+                name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            }
+            state.currentUser = { name, email, role: 'client' };
+            state.viewMode = 'client';
+            closeModal('account-modal');
+            renderAll();
+            showToast(`Welcome to RO2 Fitness Studio, ${name}!`);
+        }
+
+        function fillAdminCredentials() {
+            setAuthTab('login');
+            document.getElementById('auth-email').value = ADMIN_ACCOUNT.email;
+            document.getElementById('auth-password').value = ADMIN_ACCOUNT.password;
+            state.currentUser = { name: ADMIN_ACCOUNT.name, email: ADMIN_ACCOUNT.email, role: 'admin' };
+            state.viewMode = 'admin';
+            closeModal('account-modal');
+            renderAll();
+            showToast('Logged in as RO2 Studio Admin');
+        }
+
+        function quickDemoLogin() {
+            state.currentUser = { name: 'Sarah Jenkins', email: 'sarah@ro2fitness.com', role: 'client' };
+            state.viewMode = 'client';
+            closeModal('account-modal');
+            renderAll();
+            showToast('Signed in as Sarah Jenkins (Client)');
+        }
+
+        function logoutUser() {
+            state.currentUser = null;
+            state.viewMode = 'client';
+            closeModal('account-modal');
+            renderAll();
+            showToast('Signed out');
+        }
+
+        function updateHeaderAccountUI() {
+            const label = document.getElementById('user-name-label');
+            const badge = document.getElementById('booking-badge');
+            const avatar = document.getElementById('user-avatar');
+
+            if (state.currentUser) {
+                if (isUserAdmin()) {
+                    label.textContent = 'Admin';
+                    avatar.className = 'w-6 h-6 rounded-full bg-gray-900 text-white flex items-center justify-center font-bold text-[10px]';
+                    avatar.innerHTML = `<i data-lucide="shield" class="w-3.5 h-3.5"></i>`;
+                    badge.classList.add('hidden');
+                } else {
+                    label.textContent = state.currentUser.name.split(' ')[0];
+                    avatar.className = 'w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs';
+                    avatar.innerHTML = state.currentUser.name[0].toUpperCase();
+                    const count = state.sessions.filter(s => s.bookedEmails.includes(state.currentUser.email)).length;
+                    badge.textContent = count;
+                    badge.classList.remove('hidden');
+                }
+            } else {
+                label.textContent = 'Sign In';
+                avatar.className = 'w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs';
+                avatar.innerHTML = `<i data-lucide="user" class="w-3.5 h-3.5"></i>`;
+                badge.classList.add('hidden');
+            }
+        }
+
+        function initiateBooking(sessionId) {
+            if (!state.currentUser) {
+                showToast('Please sign in or create an account to book');
+                openAccountModal();
+                return;
+            }
+
+            const session = state.sessions.find(s => s.id === sessionId);
+            const classType = state.classTypes.find(ct => ct.id === session.classTypeId) || {
+                name: session.fallbackName || 'Studio Class',
+                description: session.fallbackDescription || ''
+            };
+            const day = DAYS[session.dayIndex];
+
+            document.getElementById('booking-summary-details').innerHTML = `
+                <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200/80 space-y-2">
+                    <h4 class="font-display text-xl font-bold text-gray-900">${classType.name}</h4>
+                    ${classType.description ? `<p class="text-xs text-gray-500 leading-relaxed">${classType.description}</p>` : ''}
+                    <div class="text-sm text-gray-600 space-y-1 pt-1">
+                        <p class="flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i> ${day.full}, ${day.dateNum} ${day.month} at ${session.time}</p>
+                        <p class="flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4 text-gray-400"></i> Trainer: ${session.instructor}</p>
+                        <p class="flex items-center gap-2"><i data-lucide="user" class="w-4 h-4 text-gray-400"></i> Booking for <strong>${state.currentUser.name}</strong></p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between px-2 py-1 text-sm">
+                    <span class="text-gray-500 font-medium">Total Due at Studio</span>
+                    <span class="font-display font-bold text-lg text-gray-900">R${session.price}</span>
+                </div>
+                <button onclick="confirmBooking('${session.id}')" class="w-full py-3.5 rounded-2xl bg-gray-900 hover:bg-brand-600 text-white font-semibold text-sm transition-all shadow-md">
+                    Confirm Spot
+                </button>
+            `;
+            document.getElementById('booking-confirm-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function confirmBooking(sessionId) {
+            const session = state.sessions.find(s => s.id === sessionId);
+            if (session && state.currentUser && !session.bookedEmails.includes(state.currentUser.email)) {
+                session.bookedEmails.push(state.currentUser.email);
+                await persistSession(session);
+            }
+            closeModal('booking-confirm-modal');
+            renderAll();
+            showToast('Spot reserved! View it in My Bookings.');
+        }
+
+        async function cancelUserBooking(sessionId) {
+            if (!state.currentUser) return;
+            const session = state.sessions.find(s => s.id === sessionId);
+            if (session) {
+                session.bookedEmails = session.bookedEmails.filter(e => e !== state.currentUser.email);
+                await persistSession(session);
+            }
+            renderAll();
+            if (!document.getElementById('account-modal').classList.contains('hidden')) {
+                renderUserBookingsList();
+            }
+            showToast('Reservation cancelled');
+        }
+
+        function renderUserBookingsList() {
+            const list = document.getElementById('my-bookings-list');
+            const mySessions = state.sessions.filter(s => s.bookedEmails.includes(state.currentUser.email));
+
+            if (mySessions.length === 0) {
+                list.innerHTML = `<p class="text-xs text-gray-500 text-center py-6 bg-gray-50 rounded-2xl">You have no upcoming bookings yet.</p>`;
+                return;
+            }
+
+            list.innerHTML = mySessions.map(s => {
+                const ct = state.classTypes.find(c => c.id === s.classTypeId) || { name: s.fallbackName || 'Studio Class' };
+                const day = DAYS[s.dayIndex];
+                return `
+                    <div class="p-3.5 rounded-2xl border border-gray-200 flex items-center justify-between gap-2 bg-white">
+                        <div>
+                            <div class="text-xs font-bold text-gray-900">${ct.name} ${s.cancelled ? '<span class="text-rose-600">(Cancelled by Studio)</span>' : ''}</div>
+                            <div class="text-[11px] text-gray-500 mt-0.5">${day.short} ${day.dateNum} ${day.month} • ${s.time} • R${s.price}</div>
+                        </div>
+                        <button onclick="cancelUserBooking('${s.id}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-rose-600 hover:bg-rose-50 border border-rose-100">
+                            Cancel
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openScheduleModal(sessionId = null, targetDayIndex = null, preselectClassTypeId = null) {
+            const modal = document.getElementById('schedule-modal');
+            const title = document.getElementById('schedule-modal-title');
+            const emptyPrompt = document.getElementById('no-services-prompt');
+            const form = document.getElementById('schedule-session-form');
+            const daySelect = document.getElementById('session-day-select');
+            const ctSelect = document.getElementById('session-classtype-select');
+
+            if (!sessionId && state.classTypes.length === 0) {
+                title.textContent = 'Add Class to Day';
+                emptyPrompt.classList.remove('hidden');
+                form.classList.add('hidden');
+                modal.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyPrompt.classList.add('hidden');
+            form.classList.remove('hidden');
+
+            daySelect.innerHTML = DAYS.map(d => `<option value="${d.index}">${d.full}, ${d.dateNum} ${d.month}</option>`).join('');
+            ctSelect.innerHTML = state.classTypes.map(ct => `<option value="${ct.id}">${ct.name} — R${ct.defaultPrice} (${ct.trainer})</option>`).join('');
+
+            if (sessionId) {
+                const s = state.sessions.find(item => item.id === sessionId);
+                title.textContent = 'Edit Scheduled Class';
+                document.getElementById('edit-session-id').value = s.id;
+                daySelect.value = s.dayIndex;
+                ctSelect.value = s.classTypeId;
+                document.getElementById('session-time').value = s.time;
+                document.getElementById('session-price').value = s.price;
+                document.getElementById('session-capacity').value = s.capacity;
+                document.getElementById('session-instructor').value = s.instructor;
+                updateScheduleClassPreview();
+            } else {
+                const dayToUse = targetDayIndex !== null ? targetDayIndex : state.selectedDayIndex;
+                title.textContent = `Add a Class on ${DAYS[dayToUse].full}`;
+                document.getElementById('edit-session-id').value = '';
+                daySelect.value = dayToUse;
+                ctSelect.value = preselectClassTypeId || state.classTypes[state.classTypes.length - 1].id;
+                document.getElementById('session-time').value = '09:30';
+                document.getElementById('session-capacity').value = '12';
+                autoFillClassDefaults();
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function updateScheduleClassPreview() {
+            const ctId = document.getElementById('session-classtype-select').value;
+            const ct = state.classTypes.find(c => c.id === ctId);
+            const preview = document.getElementById('session-classtype-desc-preview');
+            if (ct && preview) {
+                preview.innerHTML = `
+                    <div class="font-semibold text-gray-800">${ct.name} • Trainer: ${ct.trainer} • R${ct.defaultPrice} • Max ${ct.defaultCapacity || 12} people</div>
+                    ${ct.description ? `<div class="text-gray-500">${ct.description}</div>` : ''}
+                `;
+            }
+        }
+
+        function autoFillClassDefaults() {
+            const ctId = document.getElementById('session-classtype-select').value;
+            const ct = state.classTypes.find(c => c.id === ctId);
+            if (ct) {
+                document.getElementById('session-price').value = ct.defaultPrice;
+                document.getElementById('session-instructor').value = ct.trainer;
+                document.getElementById('session-capacity').value = ct.defaultCapacity || 12;
+            }
+            updateScheduleClassPreview();
+        }
+
+        async function saveScheduledSession(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-session-id').value;
+            const dayIndex = parseInt(document.getElementById('session-day-select').value, 10);
+            const classTypeId = document.getElementById('session-classtype-select').value;
+            const time = document.getElementById('session-time').value;
+            const price = parseInt(document.getElementById('session-price').value, 10);
+            const capacity = parseInt(document.getElementById('session-capacity').value, 10);
+            const instructor = document.getElementById('session-instructor').value.trim();
+            const ctObj = state.classTypes.find(c => c.id === classTypeId);
+
+            if (editId) {
+                const idx = state.sessions.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    state.sessions[idx] = {
+                        ...state.sessions[idx],
+                        dayIndex,
+                        classTypeId,
+                        fallbackName: ctObj ? ctObj.name : state.sessions[idx].fallbackName,
+                        fallbackDescription: ctObj ? ctObj.description : state.sessions[idx].fallbackDescription,
+                        time,
+                        price,
+                        capacity,
+                        instructor
+                    };
+                    await persistSession(state.sessions[idx]);
+                }
+                showToast('Class updated & saved');
+            } else {
+                const newSession = {
+                    id: 's-' + Date.now(),
+                    dayIndex,
+                    classTypeId,
+                    fallbackName: ctObj ? ctObj.name : 'Studio Class',
+                    fallbackDescription: ctObj ? ctObj.description : '',
+                    time,
+                    price,
+                    capacity,
+                    bookedEmails: [],
+                    instructor,
+                    cancelled: false
+                };
+                state.sessions.push(newSession);
+                await persistSession(newSession);
+                showToast(`Added "${ctObj ? ctObj.name : 'Class'}" on ${DAYS[dayIndex].full} at ${time}`);
+            }
+
+            state.selectedDayIndex = dayIndex;
+            closeModal('schedule-modal');
+            renderAll();
+        }
+
+        async function toggleCancelSession(sessionId) {
+            const session = state.sessions.find(s => s.id === sessionId);
+            if (session) {
+                session.cancelled = !session.cancelled;
+                await persistSession(session);
+                showToast(session.cancelled ? 'Class marked as Cancelled' : 'Class restored to active schedule');
+                renderAll();
+            }
+        }
+
+        async function deleteSession(sessionId) {
+            state.sessions = state.sessions.filter(s => s.id !== sessionId);
+            await removeSessionDoc(sessionId);
+            showToast('Class removed from schedule');
+            renderAll();
+        }
+
+        function openClassCatalogModal(openCreateForm = false) {
+            toggleCreateServiceForm(openCreateForm);
+            renderCatalogList();
+            document.getElementById('catalog-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function toggleCreateServiceForm(show) {
+            const form = document.getElementById('create-service-form');
+            const btn = document.getElementById('btn-show-create-service');
+            if (show) {
+                form.classList.remove('hidden');
+                btn.classList.add('hidden');
+            } else {
+                form.classList.add('hidden');
+                btn.classList.remove('hidden');
+            }
+        }
+
+        function renderCatalogList() {
+            const list = document.getElementById('catalog-list');
+            const selectedDayName = DAYS[state.selectedDayIndex].short;
+
+            if (state.classTypes.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl border border-dashed border-gray-200 bg-gray-50/60">
+                        <p class="text-sm font-semibold text-gray-700">No class services yet</p>
+                        <p class="text-xs text-gray-500 mt-1">Click <strong>+ Create Class</strong> above to add your first class service.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = state.classTypes.map(ct => `
+                <div class="p-4 rounded-2xl border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+                    <div class="space-y-1 flex-1 min-w-0">
+                        <div class="font-bold text-sm text-gray-900">${ct.name}</div>
+                        ${ct.description ? `<p class="text-xs text-gray-500 leading-relaxed">${ct.description}</p>` : ''}
+                        <div class="text-[11px] font-medium text-gray-400">Trainer: ${ct.trainer} • Max ${ct.defaultCapacity || 12} people</div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 shrink-0">
+                        <div class="flex items-center gap-1" title="Price (ZAR)">
+                            <label class="text-xs text-gray-400 font-medium">R</label>
+                            <input type="number" value="${ct.defaultPrice}" min="0" step="10"
+                                onchange="updateClassTypePrice('${ct.id}', this.value)"
+                                class="w-16 px-2 py-1.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 text-right focus:border-brand-500 outline-none">
+                        </div>
+                        <div class="flex items-center gap-1" title="Max people allowed to book">
+                            <label class="text-xs text-gray-400 font-medium flex items-center gap-0.5"><i data-lucide="users" class="w-3.5 h-3.5"></i></label>
+                            <input type="number" value="${ct.defaultCapacity || 12}" min="1" max="100"
+                                onchange="updateClassTypeCapacity('${ct.id}', this.value)"
+                                class="w-14 px-2 py-1.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 text-right focus:border-brand-500 outline-none">
+                        </div>
+                        <button type="button" onclick="closeModal('catalog-modal'); openScheduleModal(null, state.selectedDayIndex, '${ct.id}');"
+                            class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors whitespace-nowrap">
+                            + Add to ${selectedDayName}
+                        </button>
+                        <button type="button" onclick="deleteClassService('${ct.id}')" title="Delete class service"
+                            class="p-1.5 rounded-xl text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function addNewClassType(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-ct-name').value.trim();
+            const description = document.getElementById('new-ct-description').value.trim();
+            const trainer = document.getElementById('new-ct-trainer').value.trim();
+            const defaultPrice = parseInt(document.getElementById('new-ct-price').value, 10);
+            const defaultCapacity = parseInt(document.getElementById('new-ct-capacity').value, 10) || 12;
+
+            const newService = {
+                id: 'ct-' + Date.now(),
+                name,
+                description,
+                trainer,
+                defaultPrice,
+                defaultCapacity,
+                createdAt: Date.now()
+            };
+
+            state.classTypes.push(newService);
+            await persistClassService(newService);
+
+            document.getElementById('new-ct-name').value = '';
+            document.getElementById('new-ct-description').value = '';
+            document.getElementById('new-ct-trainer').value = '';
+            document.getElementById('new-ct-price').value = '';
+            document.getElementById('new-ct-capacity').value = '12';
+            toggleCreateServiceForm(false);
+            renderCatalogList();
+            showToast(`Created "${name}" class service (max ${defaultCapacity} people)`);
+        }
+
+        async function deleteClassService(ctId) {
+            state.classTypes = state.classTypes.filter(c => c.id !== ctId);
+            await removeClassServiceDoc(ctId);
+            renderCatalogList();
+            showToast('Class service removed');
+        }
+
+        async function updateClassTypeCapacity(ctId, newCapacity) {
+            const parsed = parseInt(newCapacity, 10);
+            if (isNaN(parsed) || parsed < 1) return;
+            const ct = state.classTypes.find(c => c.id === ctId);
+            if (ct) {
+                ct.defaultCapacity = parsed;
+                await persistClassService(ct);
+                for (const s of state.sessions) {
+                    if (s.classTypeId === ctId && !s.cancelled) {
+                        s.capacity = parsed;
+                        await persistSession(s);
+                    }
+                }
+                renderSchedule();
+                showToast(`Updated ${ct.name} max capacity to ${parsed} people`);
+            }
+        }
+
+        async function updateClassTypePrice(ctId, newPrice) {
+            const parsed = parseInt(newPrice, 10);
+            if (isNaN(parsed) || parsed < 0) return;
+            const ct = state.classTypes.find(c => c.id === ctId);
+            if (ct) {
+                ct.defaultPrice = parsed;
+                await persistClassService(ct);
+                for (const s of state.sessions) {
+                    if (s.classTypeId === ctId && !s.cancelled) {
+                        s.price = parsed;
+                        await persistSession(s);
+                    }
+                }
+                renderSchedule();
+                showToast(`Updated ${ct.name} pricing to R${parsed}`);
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        Object.assign(window, {
+            switchViewMode,
+            selectDay,
+            toggleDayClosed,
+            openAccountModal,
+            openMyBookingsModal,
+            setAuthTab,
+            handleAuthSubmit,
+            fillAdminCredentials,
+            quickDemoLogin,
+            logoutUser,
+            initiateBooking,
+            confirmBooking,
+            cancelUserBooking,
+            openScheduleModal,
+            autoFillClassDefaults,
+            saveScheduledSession,
+            toggleCancelSession,
+            deleteSession,
+            openClassCatalogModal,
+            toggleCreateServiceForm,
+            addNewClassType,
+            deleteClassService,
+            updateClassTypeCapacity,
+            updateClassTypePrice,
+            closeModal
+        });
+    </script>
+</body>
+</html>
