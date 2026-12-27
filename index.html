@@ -406,14 +406,14 @@
 
         // ==================== SUPABASE CONFIGURATION ====================
         // Replace these two values with your Supabase Project URL & anon key
-        const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+        const SUPABASE_URL = 'https://scfhykdoryacbpqylwfq.supabase.co/rest/v1/';
+        const SUPABASE_ANON_KEY = 'sb_publishable_4SVlwFd340YIror7PjxfAQ_IUFrTFpl';
 
         const isSupabaseConfigured =
             SUPABASE_URL &&
             SUPABASE_ANON_KEY &&
-            !SUPABASE_URL.includes('YOUR_SUPABASE_URL') &&
-            !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+            !SUPABASE_URL.includes('https://scfhykdoryacbpqylwfq.supabase.co/rest/v1/') &&
+            !SUPABASE_ANON_KEY.includes('sb_publishable_4SVlwFd340YIror7PjxfAQ_IUFrTFpl');
 
         const supabase = isSupabaseConfigured
             ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -431,7 +431,7 @@
         ];
 
         const ADMIN_ACCOUNT = {
-            email: 'admin@ro2fitness.com',
+            email: 'ro2admin',
             password: 'ro2admin',
             name: 'RO2 Studio Admin'
         };
